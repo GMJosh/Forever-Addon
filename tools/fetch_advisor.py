@@ -79,12 +79,28 @@ def main():
         print(f"Quests: {len(rows)} written ({known} known in Forever), {len(zones)} zones")
 
     # ---- dungeons and raids
-    lst = get("/dungeons")["data"]
+    # /dungeons is a paged list (25 per page unless you ask for more), so walk every page.
+    # Fetching it once only ever got the first page, which is why most of the 26-60 instances were missing.
+    lst, offset, total = [], 0, None
+    while True:
+        page = get(f"/dungeons?limit=100&offset={offset}")
+        got = page["data"]
+        lst.extend(got)
+        meta = page.get("meta") or {}
+        total = meta.get("total", total)
+        limit = meta.get("limit") or 100
+        if not got or (total is not None and offset + limit >= total) or (total is None and len(got) < limit):
+            break
+        offset += limit
+    if total is not None and len(lst) != total:
+        print(f"  warning: the API said {total} instances but {len(lst)} came back")
     rows = []
     statuses = {}
+    skipped = []
     for d in lst:
         rng = d.get("levelRange")
         if not rng:
+            skipped.append(d.get("name") or str(d.get("id")))
             continue
         statuses[d.get("status")] = statuses.get(d.get("status"), 0) + 1
         detail = get(f"/dungeons/{d['id']}")["data"]
@@ -96,7 +112,9 @@ def main():
            "-- n name, kind dungeon/raid, p players, lo/hi level range, st status (classic/other/...), new = new in Forever.",
            "local addonName, ns = ...", "ns.DungeonData = {"] + rows + ["}"]
     (OUT / "Dungeons.lua").write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"Dungeons: {len(rows)} written; statuses {statuses}")
+    print(f"Dungeons: {len(rows)} of {len(lst)} written; statuses {statuses}")
+    if skipped:
+        print(f"  skipped (no level range): {', '.join(skipped)}")
 
 
 main()
