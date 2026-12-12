@@ -6,7 +6,7 @@
 ## Category: Professions
 ## SavedVariables: CraftPathDB
 ## OptionalDeps: Auctionator
-## IconTexture: Interface\Icons\INV_Misc_Note_01
+## IconTexture: Interface\AddOns\CraftPath\Icon
 
 Config.lua
 Debug.lua
@@ -18,3 +18,4 @@ Data\Vendors.lua
 Data\Gathering.lua
 Path.lua
 UI\Window.lua
+UI\Minimap.lua
