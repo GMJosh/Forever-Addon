@@ -116,7 +116,7 @@ One window that answers "what was I doing?" when you log in after time away.
 - **Unspent Talents:** points you haven't spent, with an **Open Talents** button.
 - **Current Quests:** your quest log at a glance.
 - **Since Last Time:** what changed since you last logged out.
-- **New Zones:** zones you can now unlock.
+- **New Zones:** Forever's new zones (Riverglades, Shen'dralas, Mount Hyjal) until you've done the quest that starts each one, with who to talk to and a **Waypoint** button. Riverglades shows your own faction's way in. Edit `Data\Zones.lua` to add your own.
 
 **Settings:** show on login (with a delay), lock position, window scale, and how many currency lines to show. **Clear snapshot** resets the "since last time" baseline.
 

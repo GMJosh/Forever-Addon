@@ -25,6 +25,15 @@ local function IsUnlocked(entry)
 	return C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(q) or false
 end
 
+-- Entries with a faction ("Alliance" or "Horde") only show for that faction.
+local function ForThisFaction(entry)
+	if not entry.faction then
+		return true
+	end
+	local mine = UnitFactionGroup and UnitFactionGroup("player")
+	return not mine or mine == entry.faction
+end
+
 local function HasWaypoint(entry)
 	local mapID, x, y = tonumber(entry.startMapID), tonumber(entry.x), tonumber(entry.y)
 	return mapID and mapID > 0 and x and y and x >= 0 and x <= 100 and y >= 0 and y <= 100
@@ -65,7 +74,7 @@ local function Build()
 	local real, pending = 0, 0
 
 	for _, entry in ipairs(list) do
-		if type(entry) == "table" and not entry.example and entry.name then
+		if type(entry) == "table" and not entry.example and entry.name and ForThisFaction(entry) then
 			real = real + 1
 			if not IsUnlocked(entry) then
 				pending = pending + 1
