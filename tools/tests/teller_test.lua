@@ -1,0 +1,83 @@
+local ns = {}
+assert(loadfile("TallTales/Data/Lines.lua"))("TallTales", ns)
+assert(loadfile("TallTales/Modules/Teller.lua"))("TallTales", ns)
+
+local KINDS = { "death", "escape", "foe", "boss", "treasure", "level" }
+local SLOTS = { "openings", "middles", "endings" }
+math.randomseed(1)
+local function rand(n) return math.random(n) end
+
+-- test_bank_complete
+for _, k in ipairs(KINDS) do
+	for _, slot in ipairs(SLOTS) do
+		for lvl = 1, 3 do
+			local total, plain = 0, 0
+			for _, line in ipairs(ns.Lines[k][slot]) do
+				if line.lvl == lvl then
+					total = total + 1
+					if not line.text:find("{") then plain = plain + 1 end
+				end
+				for ph in line.text:gmatch("{(.-)}") do
+					assert(({ zone = 1, foe = 1, item = 1, level = 1, hp = 1 })[ph], "unknown placeholder " .. ph)
+				end
+			end
+			assert(total >= 5 and plain >= 2, k .. " " .. slot .. " " .. lvl .. ": " .. total .. "/" .. plain)
+		end
+	end
+end
+
+-- test_no_blanks
+for _, k in ipairs(KINDS) do
+	for lvl = 1, 3 do
+		local recent = {}
+		for _ = 1, 200 do
+			local s = ns.Tell({ kind = k, when = 0 }, lvl, recent, rand)
+			assert(s ~= "" and not s:find("[{}]") and not s:find("nil") and not s:find("  "), s)
+		end
+	end
+end
+
+-- test_uses_facts
+local named, recent = false, {}
+for _ = 1, 50 do
+	local s = ns.Tell({ kind = "foe", when = 0, foe = "Hogger %1", zone = "Elwynn" }, 2, recent, rand)
+	assert(not s:find("[{}]"), s)
+	if s:find("Hogger %1", 1, true) then named = true end
+end
+assert(named, "never named the foe")
+
+-- test_avoids_recent
+recent = {}
+local prev
+for _ = 1, 100 do
+	local s = ns.Tell({ kind = "death", when = 0 }, 1, recent, function() return 1 end)
+	assert(s ~= prev, "repeated: " .. s)
+	prev = s
+	assert(#recent <= 40)
+end
+
+-- test_for_chat
+local function validUtf8End(p)
+	local i = 1
+	while i <= #p do
+		local b = p:byte(i)
+		local n = b < 128 and 1 or b >= 240 and 4 or b >= 224 and 3 or b >= 192 and 2 or 0
+		if n == 0 or i + n - 1 > #p then return false end
+		i = i + n
+	end
+	return true
+end
+for _, text in ipairs({ ("I swear it was huge. "):rep(34), ("x"):rep(600), ("\195\169"):rep(300), "a" .. ("\195\169"):rep(300), ("|"):rep(300) }) do
+	local parts = ns.ForChat(text)
+	assert(#parts > 1)
+	for _, p in ipairs(parts) do
+		assert(#p <= 255, #p)
+		assert(validUtf8End(p), "cut character")
+		assert(#p:gsub("||", "") % 1 == 0)
+		assert(not p:gsub("||", ""):find("|"), "split an escaped pipe")
+	end
+end
+assert(ns.ForChat("a|b")[1] == "a||b")
+assert(ns.ForChat("a\nb")[1] == "a b")
+assert(#ns.ForChat("   ") == 0)
+print("OK")
