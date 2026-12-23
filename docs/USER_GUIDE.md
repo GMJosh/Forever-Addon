@@ -190,3 +190,21 @@ For streamers. Detects in-game moments and sends them to a Twitch Stream Bingo c
 **Squares in Forever:** Died to Trash, Boss Wipe, Huge Repair Bill, Epic Loot, Level Up, Fall Damage Death, Boss Killed, One-Shot Boss, Wipe Under 10%. Turn any on or off in settings, and adjust the repair and low-wipe thresholds.
 
 **The pixel strip:** the companion app reads exact colors, so turn off HDR, color-blind filters, gamma tweaks, ReShade and overlays over the strip. Setup details are in [BRIDGE_PROTOCOL.md](BRIDGE_PROTOCOL.md).
+
+## Tall Tales
+
+Turns things your character did into stories you can tell.
+
+1. Play. Deaths, narrow escapes, rare and elite kills, bosses, rare-quality loot and level-ups become tales.
+2. Type `/tales` and pick one.
+3. Choose **Honest**, **Seasoned** or **Outrageous**. **Another telling** rewrites it.
+4. Edit the text if you like. **Save my version** keeps your words.
+5. **Tell it** says it aloud in `/say`. Long tales take one click per part.
+
+| Command | What it does |
+|---|---|
+| `/tales` | Open or close the window |
+| `/tales test` | Add one sample tale of each kind |
+| `/tales debug [clear]` | Copyable debug window |
+
+A narrow escape means you ended a fight below 15% health. Tales are saved per character, up to 200.

@@ -11,6 +11,7 @@ Addons for the World of Warcraft **Forever** (Classic) client, Interface `16001`
 | **SessionJournal** | Session logbook: runtime, zones, loot, deaths, gold, with recaps. | `/sj` |
 | **StreamMoments** | On-screen alerts and a log for level-ups, rare drops, boss kills, deaths, profession ranks, rare kills and new zones. Works with OBS. | `/sm` |
 | **StreamBingo** | Detects in-game moments for a Twitch bingo companion app. See `docs/BRIDGE_PROTOCOL.md`. | `/bingo` |
+| **TallTales** | Roleplay: turns your deaths, escapes, kills, loot and level-ups into tales to tell in `/say`. | `/tales` |
 
 ## Install
 

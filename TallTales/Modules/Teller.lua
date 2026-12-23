@@ -92,7 +92,7 @@ end
 
 function ns.ForChat(text)
 	local s = (text or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
-	s = s:gsub("|", "||")
+	s = s:gsub("||", "|"):gsub("|", "||")
 	local parts = {}
 	while #s > CHAT_MAX do
 		local cut = CutAt(s)

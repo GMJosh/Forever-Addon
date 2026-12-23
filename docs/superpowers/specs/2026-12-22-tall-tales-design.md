@@ -1,6 +1,6 @@
 # Tall Tales: design
 
-Status: DRAFT, awaiting Josh's approval.
+Status: approved 2026-12-22.
 
 ## Intent
 A roleplaying addon for WoW Forever that turns things your character really did into stories they can tell in a tavern. Josh asked for something unlike existing RP addons.

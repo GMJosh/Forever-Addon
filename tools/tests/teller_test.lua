@@ -80,4 +80,5 @@ end
 assert(ns.ForChat("a|b")[1] == "a||b")
 assert(ns.ForChat("a\nb")[1] == "a b")
 assert(#ns.ForChat("   ") == 0)
+assert(ns.ForChat("a||b")[1] == "a||b")
 print("OK")
