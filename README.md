@@ -11,6 +11,7 @@ Addons for the World of Warcraft **Forever** (Classic) client, Interface `16001`
 | **SessionJournal** | Session logbook: runtime, zones, loot, deaths, gold, with recaps. | `/sj` |
 | **StreamMoments** | On-screen alerts and a log for level-ups, rare drops, boss kills, deaths, profession ranks, rare kills and new zones. Works with OBS. | `/sm` |
 | **StreamBingo** | Detects in-game moments for a Twitch bingo companion app. See `docs/BRIDGE_PROTOCOL.md`. | `/bingo` |
+| **TallTales** | Roleplay: turns your deaths, escapes, kills, loot and level-ups into tales to tell in `/say`. | `/tales` |
 
 ## Install
 
@@ -29,8 +30,8 @@ Early versions, tested in-game by one person. Please open an issue with the full
 ## Data
 
 CraftPath's and LevelPace's data (`CraftPath/Data/`, `LevelPace/Data/`) comes from [ForeverDB.net](https://foreverdb.net). Regenerate it with
-`python tools/fetch_recipes.py` (recipes and trainers) and `python tools/fetch_world.py` (vendors and gathering, about 40 minutes) and `python tools/fetch_advisor.py` (quests and dungeons for LevelPace, about 3 minutes) (needs a ForeverDB API key in the `FOREVERDB_KEY` environment variable; the key is never stored in the repo).
+`python tools/fetch_recipes.py` (recipes and trainers) and `python tools/fetch_world.py` (vendors and gathering, about 40 minutes) and `python tools/fetch_advisor.py` (quests and dungeons for LevelPace, about 3 minutes) (needs a ForeverDB API key in the `FOREVERDB_KEY` environment variable; the key is never stored in the repo). `python tools/build_lore.py` rebuilds TallTales lore from an installed Lore Forever (needs `pip install lupa`).
 
 ## License
 
-MIT. Bundled libraries keep their own licenses.
+MIT. Bundled libraries keep their own licenses. `TallTales/Data/Lore.lua` is not MIT: it holds one-line summaries from [Lore Forever](https://www.curseforge.com/projects/1715510), adapted from the [Warcraft Wiki](https://warcraft.wiki.gg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and Wowpedia ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)).

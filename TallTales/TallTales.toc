@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Tall Tales
+## Notes: Turns your adventures into stories to tell in the tavern. /tales
+## Author: Josh
+## Version: 0.2.0
+## Category: Miscellaneous
+## SavedVariablesPerCharacter: TallTalesDB
+## IconTexture: Interface\Icons\INV_Drink_04
+
+Config.lua
+Debug.lua
+Modules\Book.lua
+Data\Lines.lua
+Data\Lore.lua
+Modules\Teller.lua
+Core.lua
+Modules\Moments.lua
+UI\Window.lua
