@@ -81,4 +81,14 @@ assert(ns.ForChat("a|b")[1] == "a||b")
 assert(ns.ForChat("a\nb")[1] == "a b")
 assert(#ns.ForChat("   ") == 0)
 assert(ns.ForChat("a||b")[1] == "a||b")
+-- a known foe or item is always named
+for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
+	for lvl = 1, 3 do
+		local r = {}
+		for _ = 1, 50 do
+			local s = ns.Tell({ kind = k, when = 0, foe = "Hogger", item = k == "treasure" and "Night Reaver" or nil }, lvl, r, rand)
+			assert(s:find(k == "treasure" and "Night Reaver" or "Hogger", 1, true), k .. " " .. lvl .. ": " .. s)
+		end
+	end
+end
 print("OK")

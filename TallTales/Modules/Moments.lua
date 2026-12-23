@@ -12,6 +12,7 @@ local toldFoes = {}    -- one great-foe tale per name per session
 local watched = {}     -- guid -> { name, rank } for rare and elite targets
 local enemy, enemyUntil -- last enemy of the current fight
 local inEncounter = false
+local combatEnded = -10 -- when the last fight finished
 
 local function Recent(key, within)
 	local now = GetTime()
@@ -67,7 +68,8 @@ local function FoeDown(guid)
 		if not Recent("boss:" .. foe.name, 15) then
 			Report({ kind = "boss", foe = foe.name })
 		end
-	elseif not inEncounter and not toldFoes[foe.name] then
+	elseif not inEncounter and not toldFoes[foe.name]
+		and not (recent["boss:" .. foe.name] and GetTime() - recent["boss:" .. foe.name] < 15) then
 		toldFoes[foe.name] = true
 		Report({ kind = "foe", foe = foe.name, rank = foe.rank })
 	end
@@ -88,6 +90,7 @@ end)
 
 ns.On("PLAYER_REGEN_ENABLED", function()
 	local foe = Enemy()
+	combatEnded = GetTime()
 	enemyUntil = GetTime() + 5 -- a death can be reported just after combat ends
 	inEncounter = false
 	local dead = UnitIsDeadOrGhost("player")
@@ -96,6 +99,9 @@ ns.On("PLAYER_REGEN_ENABLED", function()
 	end
 	local hp, max = ns.Num(UnitHealth("player")), ns.Num(UnitHealthMax("player"))
 	if not (hp and max and max > 0 and hp > 0) then
+		if not (hp and max) then
+			ns.Debug("Health unreadable after combat: narrow escape not checked")
+		end
 		return
 	end
 	local pct = hp / max * 100
@@ -130,6 +136,14 @@ unitFrame:SetScript("OnEvent", function()
 	if (issecretvalue and issecretvalue(dead)) or not dead then
 		return
 	end
+	-- only a fight you were in, and not one someone else claimed
+	if not (InCombatLockdown() or GetTime() - combatEnded < 2) then
+		return
+	end
+	local tapped = UnitIsTapDenied and UnitIsTapDenied("target")
+	if (issecretvalue and issecretvalue(tapped)) or tapped then
+		return
+	end
 	local guid = ns.Str(UnitGUID("target"))
 	if guid then
 		FoeDown(guid)
@@ -158,6 +172,29 @@ ns.On("BOSS_KILL", function(_, _, name)
 	BossDown(name)
 end)
 
+local function PatternFor(globalString)
+	if type(globalString) ~= "string" then
+		return nil
+	end
+	local p = globalString:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+	return "^" .. p:gsub("%%%%s", "(.+)"):gsub("%%%%d", "(%%d+)") .. "$"
+end
+
+-- The game's own "you received" messages. Crafting and roll messages do not match.
+local lootPatterns = {}
+for _, key in ipairs({ "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE" }) do
+	lootPatterns[#lootPatterns + 1] = PatternFor(_G[key])
+end
+
+local function IsLoot(text)
+	for _, pattern in ipairs(lootPatterns) do
+		if text:match(pattern) then
+			return true
+		end
+	end
+	return false
+end
+
 local function CheckLoot(link, name, zone, attempt)
 	local quality = C_Item and C_Item.GetItemQualityByID and ns.Num(C_Item.GetItemQualityByID(link))
 	if not quality then
@@ -173,7 +210,7 @@ end
 
 ns.On("CHAT_MSG_LOOT", function(_, text, playerName, _, _, _, _, _, _, _, _, _, guid)
 	text = ns.Str(text)
-	if not text then
+	if not (text and IsLoot(text)) then
 		return
 	end
 	local g, myGUID = ns.Str(guid), ns.Str(UnitGUID("player"))

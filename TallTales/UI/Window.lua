@@ -60,7 +60,7 @@ local function Select(id)
 		ShowText("")
 		return
 	end
-	drafts[id] = drafts[id] or tale.saved or Telling(tale)
+	drafts[id] = tale.saved or drafts[id] or Telling(tale)
 	ShowText(drafts[id])
 end
 
@@ -138,9 +138,11 @@ local function Build()
 
 	for i = 1, 3 do
 		local b = Button(f, ns.LEVELS[i], 130, function()
-			ns.db.lvl = i
-			DrawLevels()
-			Retell()
+			if ns.db.lvl ~= i then
+				ns.db.lvl = i
+				DrawLevels()
+				Retell()
+			end
 		end)
 		b:SetPoint("TOPLEFT", 12 + (i - 1) * 134, -220)
 		ui.levels[i] = b

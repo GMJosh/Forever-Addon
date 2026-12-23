@@ -18,6 +18,9 @@ local function fire(e, ...)
 end
 local function target(t) W.units.target = t fire("PLAYER_TARGET_CHANGED") end
 
+LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %s.", "You receive loot: %sx%d."
+LOOT_ITEM_PUSHED_SELF, LOOT_ITEM_PUSHED_SELF_MULTIPLE = "You receive item: %s.", "You receive item: %sx%d."
+
 -- test_death
 load()
 target({ name = "Stitches", guid = "S", enemy = true })
@@ -109,6 +112,45 @@ loot("4", nil, "Josh", "P")
 W.quality["4"] = 3
 W.timers[1]()
 assert(#facts == 1, "retries until the item is known")
+
+-- only real loot lines count
+load()
+local function line(text, id)
+	W.quality[id] = 3
+	fire("CHAT_MSG_LOOT", text:format("|cff0070dd|Hitem:" .. id .. "::|h[Night Reaver]|h|r"), "Josh", "", "", "", "", 0, 0, "", 0, 0, "P")
+end
+line("You create: %s.", "10")
+line("You have selected Need for: %s", "11")
+assert(#facts == 0, "crafting and rolls are not loot")
+line("You receive item: %s.", "12")
+line("You receive loot: %sx2.", "13")
+assert(#facts == 2)
+
+-- a bystander gets no tale, and a boss is told once
+load()
+target(elite("X1", "Mor'Ladim", "rare"))
+W.units.target.dead = true
+fire("UNIT_HEALTH", "target")
+assert(#facts == 0, "not in the fight")
+load()
+W.combat = true
+target(elite("X2", "Mor'Ladim", "rare"))
+W.units.target.dead, W.units.target.tapped = true, true
+fire("UNIT_HEALTH", "target")
+assert(#facts == 0, "someone else's kill")
+W.units.target.dead, W.units.target.tapped = false, false
+target(elite("X3", "Mor'Ladim", "rare"))
+W.units.target.dead = true
+fire("UNIT_HEALTH", "target")
+assert(#facts == 1)
+load()
+W.combat = true
+fire("ENCOUNTER_START", 1, "Hogger")
+target(elite("B2", "Hogger"))
+fire("ENCOUNTER_END", 1, "Hogger", 1, 5, 1)
+W.units.target.dead = true
+fire("UNIT_HEALTH", "target")
+assert(#facts == 1 and facts[1].kind == "boss", "boss told twice")
 
 -- test_level
 load()

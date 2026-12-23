@@ -207,4 +207,4 @@ Turns things your character did into stories you can tell.
 | `/tales test` | Add one sample tale of each kind |
 | `/tales debug [clear]` | Copyable debug window |
 
-A narrow escape means you ended a fight below 15% health. Tales are saved per character, up to 200.
+A narrow escape means you ended a fight below 15% health. If the game hides your health from addons at that moment, no tale is made. Tales are saved per character, up to 200.

@@ -13,6 +13,7 @@ function UnitGUID(u) return unit(u) and unit(u).guid end
 function UnitClassification(u) return unit(u) and unit(u).class or "normal" end
 function UnitCanAttack(_, u) return unit(u) and unit(u).enemy or false end
 function UnitIsDead(u) return unit(u) and unit(u).dead or false end
+function UnitIsTapDenied(u) return unit(u) and unit(u).tapped or false end
 function UnitIsDeadOrGhost(u) return UnitIsDead(u) end
 function UnitHealth(u) return unit(u) and unit(u).hp or 0 end
 function UnitHealthMax(u) return unit(u) and unit(u).max or 0 end

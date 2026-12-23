@@ -25,15 +25,36 @@ local function Pick(fact, slot, lvl, recent, rand)
 		used[recent[i]] = i
 	end
 	local fresh, oldest, oldestAt = {}, nil, nil
+	local oldestNamed, oldestNamedAt
 	for i, line in ipairs(ns.Lines[fact.kind][slot]) do
 		if line.lvl == lvl and Usable(line.text, fact) then
 			local key = fact.kind .. ":" .. slot .. ":" .. i
 			local at = used[key]
 			if not at then
 				tinsert(fresh, { key = key, text = line.text })
-			elseif not oldestAt or at < oldestAt then
-				oldest, oldestAt = { key = key, text = line.text }, at
+			else
+				local c = { key = key, text = line.text }
+				if not oldestAt or at < oldestAt then
+					oldest, oldestAt = c, at
+				end
+				if (line.text:find("{foe}") or line.text:find("{item}")) and (not oldestNamedAt or at < oldestNamedAt) then
+					oldestNamed, oldestNamedAt = c, at
+				end
 			end
+		end
+	end
+	-- the middle names the foe or item whenever one is known
+	if slot == "middles" then
+		local named = {}
+		for _, c in ipairs(fresh) do
+			if c.text:find("{foe}") or c.text:find("{item}") then
+				tinsert(named, c)
+			end
+		end
+		if #named > 0 then
+			fresh = named
+		elseif oldestNamed then
+			fresh, oldest = {}, oldestNamed
 		end
 	end
 	local choice = #fresh > 0 and fresh[rand(#fresh)] or oldest

@@ -44,6 +44,13 @@ ui.save:Click()
 ui.rows[1]:Click()
 ui.rows[2]:Click()
 assert(ui.edit:GetText() == "My own words.")
+ui.again:Click()
+ui.rows[1]:Click()
+ui.rows[2]:Click()
+assert(ui.edit:GetText() == "My own words.", "saved version unreachable")
+ui.edit:SetText("Half typed")
+ui.levels[TallTalesDB.lvl]:Click()
+assert(ui.edit:GetText() == "Half typed", "same level threw away typing")
 
 -- delete down to empty without errors
 for _ = 1, 6 do ui.delete:Click() end
