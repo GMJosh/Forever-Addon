@@ -62,6 +62,19 @@ assert(TallTalesDB.lore == false and not ui.edit:GetText():find("They say"))
 ui.lore:Click()
 assert(TallTalesDB.lore == true and ui.edit:GetText():find("They say: Hogger", 1, true), ui.edit:GetText())
 
+-- the lore box only adds or removes the lore sentence
+local said = " They say: Hogger leads the gnolls."
+ui.edit:SetText("My edit.")
+ui.lore:Click()
+assert(ui.edit:GetText() == "My edit.", ui.edit:GetText())
+ui.lore:Click()
+assert(ui.edit:GetText() == "My edit." .. said, ui.edit:GetText())
+ui.rows[1]:Click()
+ui.lore:Click()
+hogger:Click()
+assert(ui.edit:GetText() == "My edit.", "lore off applies to tales already viewed: " .. ui.edit:GetText())
+ui.lore:Click()
+
 -- delete down to empty without errors
 for _ = 1, 7 do ui.delete:Click() end
 assert(#TallTalesDB.tales == 0 and ui.edit:GetText() == "")

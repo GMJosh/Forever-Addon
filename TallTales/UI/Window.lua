@@ -54,6 +54,19 @@ local function Title(tale)
 	return (tale.saved and "* " or "") .. name .. (detail and ": " .. detail or "") .. "  |cff808080" .. date("%d %b", fact.when) .. "|r"
 end
 
+-- Adds or removes only the lore sentence, leaving the rest of the text as it is.
+local function WithLore(tale, text)
+	local said = ns.LoreFor(tale.fact)
+	if not said then
+		return text
+	end
+	local suffix = " They say: " .. said
+	if text:sub(-#suffix) == suffix then
+		text = text:sub(1, -#suffix - 1)
+	end
+	return ns.db.lore and text .. suffix or text
+end
+
 local function Select(id)
 	local tale = Find(id)
 	selected = tale and tale.id or nil
@@ -61,7 +74,7 @@ local function Select(id)
 		ShowText("")
 		return
 	end
-	drafts[id] = tale.saved or drafts[id] or Telling(tale)
+	drafts[id] = tale.saved or (drafts[id] and WithLore(tale, drafts[id])) or Telling(tale)
 	ShowText(drafts[id])
 end
 
@@ -178,7 +191,11 @@ local function Build()
 	lore:SetChecked(ns.db.lore)
 	lore:SetScript("OnClick", function(self)
 		ns.db.lore = self:GetChecked() and true or false
-		Retell()
+		local tale = Find(selected)
+		if tale then
+			drafts[tale.id] = WithLore(tale, ui.edit:GetText())
+			ShowText(drafts[tale.id])
+		end
 	end)
 	local label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	label:SetPoint("LEFT", lore, "RIGHT", 2, 0)

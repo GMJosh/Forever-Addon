@@ -121,4 +121,18 @@ assert(s:find(" They say: Hogger leads the gnolls.", 1, true), s)
 assert(not ns.Tell({ kind = "foe", when = 0, foe = "Hogger" }, 3, {}, rand, false):find("They say"))
 ns.Lore = nil
 assert(ns.LoreFor({ kind = "foe", foe = "Hogger" }) == nil)
+-- the shipped lore is whole sentences
+local real = {}
+assert(loadfile("TallTales/Data/Lore.lua"))("TallTales", real)
+local bad = {}
+for _, map in pairs(real.Lore) do
+	for name, e in pairs(map) do
+		local t = e[1]
+		local word = t:match("([%a]+)%.[\"']?$")
+		if t:find("%.%.%.$") or not t:find("[%.!%?][\"'%)]?$") or (word and (#word == 1 and word:match("%u") or ({ Mr = 1, Mrs = 1, Dr = 1, Co = 1, St = 1, Lt = 1, Sgt = 1 })[word])) then
+			bad[#bad + 1] = name .. ": " .. t
+		end
+	end
+end
+assert(#bad == 0, #bad .. " cut off, e.g. " .. tostring(bad[1]))
 print("OK")

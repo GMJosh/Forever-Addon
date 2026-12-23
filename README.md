@@ -30,7 +30,7 @@ Early versions, tested in-game by one person. Please open an issue with the full
 ## Data
 
 CraftPath's and LevelPace's data (`CraftPath/Data/`, `LevelPace/Data/`) comes from [ForeverDB.net](https://foreverdb.net). Regenerate it with
-`python tools/fetch_recipes.py` (recipes and trainers) and `python tools/fetch_world.py` (vendors and gathering, about 40 minutes) and `python tools/fetch_advisor.py` (quests and dungeons for LevelPace, about 3 minutes) (`python tools/build_lore.py` rebuilds TallTales lore from an installed Lore Forever; the next part needs a ForeverDB API key in the `FOREVERDB_KEY` environment variable; the key is never stored in the repo).
+`python tools/fetch_recipes.py` (recipes and trainers) and `python tools/fetch_world.py` (vendors and gathering, about 40 minutes) and `python tools/fetch_advisor.py` (quests and dungeons for LevelPace, about 3 minutes) (needs a ForeverDB API key in the `FOREVERDB_KEY` environment variable; the key is never stored in the repo). `python tools/build_lore.py` rebuilds TallTales lore from an installed Lore Forever (needs `pip install lupa`).
 
 ## License
 
