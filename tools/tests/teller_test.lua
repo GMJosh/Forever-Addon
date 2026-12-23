@@ -91,4 +91,13 @@ for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
 		end
 	end
 end
+-- names are used, never "it"
+for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
+	for _, slot in ipairs(SLOTS) do
+		for _, line in ipairs(ns.Lines[k][slot]) do
+			local words = " " .. line.text:lower():gsub("[^%a']+", " ") .. " "
+			assert(not (words:find(" it ") or words:find(" its ") or words:find(" it's ") or words:find(" the beast ")), k .. ": " .. line.text)
+		end
+	end
+end
 print("OK")
