@@ -31,4 +31,6 @@ ns.AddTale(db, fact()) ns.AddTale(db, fact())
 ns.DeleteTale(db, 2)
 assert(#db.tales == 1 and db.tales[1].id == 1)
 assert(ns.AddTale(db, fact()).id == 3)
+-- lore is on unless turned off
+assert(ns.BookInit({}).lore == true and ns.BookInit({ lore = false }).lore == false)
 print("OK")

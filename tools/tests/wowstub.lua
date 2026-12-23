@@ -34,9 +34,11 @@ local function Widget()
 		IsShown = function(self) return self.shown end,
 		RegisterEvent = function(self, e) self.events = self.events or {} self.events[e] = true end,
 		RegisterUnitEvent = function(self, e) self.events = self.events or {} self.events[e] = true end,
+		SetChecked = function(self, v) self.checked = v and true or false end,
+		GetChecked = function(self) return self.checked end,
 		CreateFontString = function() return Widget() end,
 		CreateTexture = function() return Widget() end,
-		Click = function(self) if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end end,
+		Click = function(self) if self.checked ~= nil then self.checked = not self.checked end if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end end,
 	}
 	return setmetatable(w, { __index = function(self, k)
 		if methods[k] then return methods[k] end

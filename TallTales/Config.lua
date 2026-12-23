@@ -10,4 +10,5 @@ ns.KIND_NAMES = {
 	boss = "A boss falls",
 	treasure = "Treasure",
 	level = "Coming of age",
+	title = "A new title",
 }

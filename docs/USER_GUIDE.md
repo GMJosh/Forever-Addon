@@ -201,6 +201,10 @@ Turns things your character did into stories you can tell.
 4. Edit the text if you like. **Save my version** keeps your words.
 5. **Tell it** says it aloud in `/say`. Long tales take one click per part.
 
+**Add lore** ends a telling with a real sentence about the foe, item or place. The lore comes from Lore Forever and the Warcraft Wiki (CC BY-SA).
+
+If you use Loremaster Forever, each new title it gives you becomes a tale.
+
 | Command | What it does |
 |---|---|
 | `/tales` | Open or close the window |

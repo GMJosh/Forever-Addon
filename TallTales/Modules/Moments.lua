@@ -231,3 +231,33 @@ ns.On("PLAYER_LEVEL_UP", function(_, level)
 		Report({ kind = "level", level = level })
 	end
 end)
+
+---------------------------------------------------------------------------
+-- Titles from Loremaster Forever (optional). Its saved data is only read.
+---------------------------------------------------------------------------
+
+local function CheckTitles()
+	local theirs = LoremasterForeverCharDB
+	-- "seeded" means that addon has finished its first count of this character
+	if not (ns.db and type(theirs) == "table" and theirs.seeded and type(theirs.titles) == "table") then
+		return
+	end
+	local first = type(ns.db.titlesSeen) ~= "table"
+	local seen = first and {} or ns.db.titlesSeen
+	ns.db.titlesSeen = seen
+	for key, v in pairs(theirs.titles) do
+		if not seen[key] and type(v) == "table" and type(v.text) == "string" then
+			seen[key] = true
+			if not first then
+				Report({ kind = "title", title = v.text })
+			end
+		end
+	end
+end
+
+local function CheckTitlesSoon()
+	C_Timer.After(5, CheckTitles)
+end
+
+ns.On("PLAYER_ENTERING_WORLD", CheckTitlesSoon)
+ns.On("QUEST_TURNED_IN", CheckTitlesSoon)

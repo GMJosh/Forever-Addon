@@ -152,6 +152,25 @@ W.units.target.dead = true
 fire("UNIT_HEALTH", "target")
 assert(#facts == 1 and facts[1].kind == "boss", "boss told twice")
 
+-- titles
+load()
+ns.db = {}
+local function titles() fire("QUEST_TURNED_IN", 1) for _, f in ipairs(W.timers) do f() end W.timers = {} end
+LoremasterForeverCharDB = nil
+titles()
+assert(#facts == 0 and ns.db.titlesSeen == nil, "no addon, nothing happens")
+LoremasterForeverCharDB = { titles = {} }
+titles()
+assert(ns.db.titlesSeen == nil, "wait for their first scan")
+LoremasterForeverCharDB = { seeded = true, titles = { ["zone:a"] = { text = "Westfall Loremaster" } } }
+titles()
+assert(#facts == 0 and ns.db.titlesSeen["zone:a"], "old titles recorded silently")
+LoremasterForeverCharDB.titles["zone:b"] = { text = "Duskwood Loremaster" }
+LoremasterForeverCharDB.titles.junk = true
+titles()
+titles()
+assert(#facts == 1 and facts[1].kind == "title" and facts[1].title == "Duskwood Loremaster")
+
 -- test_level
 load()
 fire("PLAYER_LEVEL_UP", 12)

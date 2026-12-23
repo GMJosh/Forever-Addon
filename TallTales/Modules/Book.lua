@@ -16,6 +16,7 @@ function ns.BookInit(db)
 	if db.lvl ~= 1 and db.lvl ~= 2 and db.lvl ~= 3 then
 		db.lvl = 2
 	end
+	db.lore = db.lore ~= false
 	local highest = 0
 	for i = #db.tales, 1, -1 do
 		local t = db.tales[i]

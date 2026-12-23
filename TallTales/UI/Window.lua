@@ -18,6 +18,7 @@ local SAMPLES = {
 	{ kind = "boss", zone = "The Deadmines", foe = "Edwin VanCleef" },
 	{ kind = "treasure", zone = "Stranglethorn Vale", item = "Night Reaver" },
 	{ kind = "level", zone = "Redridge Mountains", level = 20 },
+	{ kind = "title", zone = "Westfall", title = "Westfall Loremaster" },
 }
 
 local function Find(id)
@@ -29,7 +30,7 @@ local function Find(id)
 end
 
 local function Telling(tale)
-	return ns.Tell(tale.fact, ns.db.lvl, ns.db.recent, random)
+	return ns.Tell(tale.fact, ns.db.lvl, ns.db.recent, random, ns.db.lore)
 end
 
 local function UpdateTellButton()
@@ -48,7 +49,7 @@ end
 
 local function Title(tale)
 	local fact = tale.fact
-	local detail = fact.foe or fact.item or (fact.level and "level " .. fact.level) or fact.zone
+	local detail = fact.foe or fact.item or fact.title or (fact.level and "level " .. fact.level) or fact.zone
 	local name = ns.KIND_NAMES[fact.kind] or fact.kind
 	return (tale.saved and "* " or "") .. name .. (detail and ": " .. detail or "") .. "  |cff808080" .. date("%d %b", fact.when) .. "|r"
 end
@@ -114,7 +115,7 @@ end
 
 local function Build()
 	local f = CreateFrame("Frame", "TallTalesFrame", UIParent, "BasicFrameTemplateWithInset")
-	f:SetSize(500, 440)
+	f:SetSize(500, 470)
 	f:SetPoint("CENTER")
 	f:SetFrameStrata("HIGH")
 	f:SetMovable(true)
@@ -170,6 +171,22 @@ local function Build()
 	end)
 	boxScroll:SetScrollChild(edit)
 	ui.edit = edit
+
+	local lore = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+	lore:SetSize(24, 24)
+	lore:SetPoint("BOTTOMLEFT", 10, 40)
+	lore:SetChecked(ns.db.lore)
+	lore:SetScript("OnClick", function(self)
+		ns.db.lore = self:GetChecked() and true or false
+		Retell()
+	end)
+	local label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	label:SetPoint("LEFT", lore, "RIGHT", 2, 0)
+	label:SetText("Add lore")
+	local credit = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	credit:SetPoint("BOTTOMRIGHT", -14, 46)
+	credit:SetText("Lore: Lore Forever, Warcraft Wiki, Wowpedia (CC BY-SA)")
+	ui.lore = lore
 
 	ui.again = Button(f, "Another telling", 130, Retell)
 	ui.again:SetPoint("BOTTOMLEFT", 12, 12)
@@ -241,5 +258,5 @@ function ns.AddSamples()
 		ns.AddTale(ns.db, fact)
 	end
 	ns.Refresh()
-	ns.Print("Six sample tales added. Type /tales.")
+	ns.Print("Sample tales added. Type /tales.")
 end

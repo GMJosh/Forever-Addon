@@ -122,6 +122,24 @@ RAW.level = {
 	},
 }
 
+RAW.title = {
+	openings = {
+		{ "I've earned a name for myself.", "Here's some honest news.", "A long job is finally done.", "I finished what I set out to do.", "There's a new word beside my name." },
+		{ "You may address me properly from now on.", "Sit up, you're in titled company.", "All those errands have paid off at last.", "I've walked until my boots begged for mercy.", "Some folk inherit a title, but I earned mine." },
+		{ "Kneel, or at least shift your chair.", "Heralds have been wearing out their voices.", "History was made, and I happened to be holding the quill.", "Never has one pair of boots covered so much ground.", "The realm has run short of honours to give me." },
+	},
+	middles = {
+		{ "I am now {title}.", "They call me {title}.", "{title}: that's mine now.", "Every last errand is done.", "No task was left waiting." },
+		{ "You're looking at the one and only {title}.", "{title}, and I have the blisters to prove every word.", "From today I answer to {title}.", "I did every favour anyone could think to ask.", "I fetched, carried and fought until the list ran dry." },
+		{ "Bow to {title}, conqueror of every errand ever spoken.", "{title} is carved on mountains for all to read.", "Ten thousand grateful souls hailed me as {title}.", "I completed every task in the land, and several not yet thought of.", "Children for miles around can recite my deeds." },
+	},
+	endings = {
+		{ "I'm proud of that.", "A fine day.", "Onward to the next.", "That was long in the making.", "I'll drink to that." },
+		{ "Autographs are a copper each.", "Do try not to stare.", "My head fits through the door, just.", "I expect the good chair from now on.", "Nobody has bought me a drink yet, which seems an oversight." },
+		{ "Three kings have asked to borrow my boots.", "The sun rose early to congratulate me.", "Statues are going up faster than the masons can cope.", "I am told the stars have been rearranged in my honour.", "Modesty alone keeps me from mentioning more." },
+	},
+}
+
 ns.Lines = {}
 for kind, slots in pairs(RAW) do
 	ns.Lines[kind] = {

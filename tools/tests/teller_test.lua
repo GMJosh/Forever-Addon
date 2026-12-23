@@ -2,7 +2,7 @@ local ns = {}
 assert(loadfile("TallTales/Data/Lines.lua"))("TallTales", ns)
 assert(loadfile("TallTales/Modules/Teller.lua"))("TallTales", ns)
 
-local KINDS = { "death", "escape", "foe", "boss", "treasure", "level" }
+local KINDS = { "death", "escape", "foe", "boss", "treasure", "level", "title" }
 local SLOTS = { "openings", "middles", "endings" }
 math.randomseed(1)
 local function rand(n) return math.random(n) end
@@ -18,7 +18,7 @@ for _, k in ipairs(KINDS) do
 					if not line.text:find("{") then plain = plain + 1 end
 				end
 				for ph in line.text:gmatch("{(.-)}") do
-					assert(({ zone = 1, foe = 1, item = 1, level = 1, hp = 1 })[ph], "unknown placeholder " .. ph)
+					assert(({ zone = 1, foe = 1, item = 1, level = 1, hp = 1, title = 1 })[ph], "unknown placeholder " .. ph)
 				end
 			end
 			assert(total >= 5 and plain >= 2, k .. " " .. slot .. " " .. lvl .. ": " .. total .. "/" .. plain)
@@ -92,7 +92,7 @@ for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
 	end
 end
 -- names are used, never "it"
-for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
+for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure", "title" }) do
 	for _, slot in ipairs(SLOTS) do
 		for _, line in ipairs(ns.Lines[k][slot]) do
 			local words = " " .. line.text:lower():gsub("[^%a']+", " ") .. " "
@@ -100,4 +100,25 @@ for _, k in ipairs({ "death", "escape", "foe", "boss", "treasure" }) do
 		end
 	end
 end
+-- a title is always named
+for lvl = 1, 3 do
+	local r = {}
+	for _ = 1, 30 do
+		local s = ns.Tell({ kind = "title", when = 0, title = "Westfall Loremaster" }, lvl, r, rand)
+		assert(s:find("Westfall Loremaster", 1, true), s)
+	end
+end
+
+-- lore: foe, then item, then zone; quoted unchanged; optional
+ns.Lore = { who = { hogger = { "Hogger leads the gnolls.", "Hogger" } }, item = { ["night reaver"] = { "An axe.", "Night Reaver" } }, place = { duskwood = { "A dark wood.", "Duskwood" } } }
+assert(ns.LoreFor({ kind = "foe", foe = "HOGGER", zone = "Duskwood" }) == "Hogger leads the gnolls.")
+assert(ns.LoreFor({ kind = "treasure", item = "Night Reaver", zone = "Duskwood" }) == "An axe.")
+assert(ns.LoreFor({ kind = "death", foe = "Nobody", zone = "Duskwood" }) == "A dark wood.")
+assert(ns.LoreFor({ kind = "death", zone = "Nowhere" }) == nil)
+assert(ns.LoreFor({ kind = "title", title = "x", zone = "Duskwood" }) == nil)
+local s = ns.Tell({ kind = "foe", when = 0, foe = "Hogger" }, 3, {}, rand, true)
+assert(s:find(" They say: Hogger leads the gnolls.", 1, true), s)
+assert(not ns.Tell({ kind = "foe", when = 0, foe = "Hogger" }, 3, {}, rand, false):find("They say"))
+ns.Lore = nil
+assert(ns.LoreFor({ kind = "foe", foe = "Hogger" }) == nil)
 print("OK")

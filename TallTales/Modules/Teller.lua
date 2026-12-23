@@ -18,6 +18,11 @@ local function Usable(text, fact)
 	return true
 end
 
+-- Whether a line says the foe, item or title by name.
+local function Named(text)
+	return text:find("{foe}") or text:find("{item}") or text:find("{title}")
+end
+
 -- A line not used lately, or the one used longest ago.
 local function Pick(fact, slot, lvl, recent, rand)
 	local used = {}
@@ -37,7 +42,7 @@ local function Pick(fact, slot, lvl, recent, rand)
 				if not oldestAt or at < oldestAt then
 					oldest, oldestAt = c, at
 				end
-				if (line.text:find("{foe}") or line.text:find("{item}")) and (not oldestNamedAt or at < oldestNamedAt) then
+				if Named(line.text) and (not oldestNamedAt or at < oldestNamedAt) then
 					oldestNamed, oldestNamedAt = c, at
 				end
 			end
@@ -47,7 +52,7 @@ local function Pick(fact, slot, lvl, recent, rand)
 	if slot == "middles" then
 		local named = {}
 		for _, c in ipairs(fresh) do
-			if c.text:find("{foe}") or c.text:find("{item}") then
+			if Named(c.text) then
 				tinsert(named, c)
 			end
 		end
@@ -73,7 +78,21 @@ local function Pick(fact, slot, lvl, recent, rand)
 	return choice.text
 end
 
-function ns.Tell(fact, lvl, recent, rand)
+local function Lookup(map, name)
+	local entry = map and type(name) == "string" and map[name:lower()]
+	return entry and entry[1] or nil
+end
+
+-- One real sentence about the foe, else the item, else the zone.
+function ns.LoreFor(fact)
+	local lore = ns.Lore
+	if not lore or fact.kind == "title" then
+		return nil
+	end
+	return Lookup(lore.who, fact.foe) or Lookup(lore.item, fact.item) or Lookup(lore.place, fact.zone)
+end
+
+function ns.Tell(fact, lvl, recent, rand, withLore)
 	if not (fact and ns.Lines[fact.kind]) then
 		return ""
 	end
@@ -85,6 +104,10 @@ function ns.Tell(fact, lvl, recent, rand)
 				return tostring(fact[name])
 			end)
 		end
+	end
+	local said = withLore and ns.LoreFor(fact)
+	if said then
+		parts[#parts + 1] = "They say: " .. said
 	end
 	return tconcat(parts, " ")
 end
